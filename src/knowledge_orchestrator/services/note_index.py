@@ -84,6 +84,9 @@ def fragment_note(document: str) -> list[tuple[str, str]]:
     no cabe). No se descarta texto: lo que no quepa va en el fragmento siguiente.
     """
 
+    # Graph links are metadata, never retrieval evidence.
+    from knowledge_orchestrator.services.graph_content import without_managed
+    document = without_managed(document)
     body = document[_body_start(document):]
     heading = ""
     blocks: list[tuple[str, str]] = []
@@ -348,6 +351,34 @@ class NoteIndexService:
                 "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE job_id = ?", (job_id,),
             )
 
+    def refresh_graph_buckets(self, *, limit: int = 512) -> int:
+        """Incrementally index existing compatible vectors without re-embedding them."""
+        from knowledge_orchestrator.services.vector_buckets import vector_bucket
+
+        with self.database.transaction(immediate=True) as connection:
+            rows = connection.execute(
+                "SELECT e.* FROM fragment_embeddings e LEFT JOIN graph_vector_buckets b "
+                "ON e.fragment_id=b.fragment_id AND e.model_key=b.model_key "
+                "WHERE e.digest IS NOT NULL AND (b.fragment_id IS NULL OR b.digest<>e.digest "
+                "OR b.dimensions<>e.dimensions) ORDER BY e.fragment_id LIMIT ?",
+                (limit,),
+            ).fetchall()
+            for row in rows:
+                connection.execute(
+                    "INSERT INTO graph_vector_buckets VALUES (?,?,?,?,?) "
+                    "ON CONFLICT(fragment_id,model_key) DO UPDATE SET digest=excluded.digest,"
+                    "dimensions=excluded.dimensions,bucket=excluded.bucket",
+                    (
+                        row["fragment_id"],
+                        row["model_key"],
+                        row["digest"],
+                        row["dimensions"],
+                        vector_bucket(_unpack(row["vector"])),
+                    ),
+                )
+        return len(rows)
+
+
     def status(self) -> dict[str, Any]:
         model = self.model()
         with closing(self.database.connect(readonly=True)) as connection:
@@ -549,6 +580,7 @@ class NoteIndexProcessor:
     async def cycle(self) -> int:
         self.service.refresh_fragments()
         self.service.schedule_jobs()
+        self.service.refresh_graph_buckets()
         return await self._dispatch("retrievals", "retrieval_id") + await self._dispatch("index_jobs", "job_id") \
             + await self._poll_retrievals() + await self._poll_jobs()
 

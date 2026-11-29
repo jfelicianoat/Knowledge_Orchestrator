@@ -49,8 +49,9 @@ def assess_proposal(repository: SemanticRepository, candidate: UpdateCandidate, 
             if any(row['manual_lock'] for row in overlaps):
                 blockers.append('MANUAL_LOCK')
         jobs = [dict(row) for row in connection.execute(
-            'SELECT job_id,broker_task_id,kind,result_json FROM semantic_jobs WHERE candidate_id=? OR '
-            "(kind='EXTRACT' AND note_id IN (?,?)) ORDER BY created_at", (candidate.candidate_id,
+            'SELECT job_id,broker_task_id,kind,result_json FROM semantic_jobs '
+            'WHERE job_id NOT IN (SELECT job_id FROM graph_job_context) AND (candidate_id=? OR '
+            "(kind='EXTRACT' AND note_id IN (?,?))) ORDER BY created_at", (candidate.candidate_id,
                                                                         target.note_id, new_claim.note_id))]
     for job in jobs:
         result = json.loads(job.pop('result_json') or '{}') or {}

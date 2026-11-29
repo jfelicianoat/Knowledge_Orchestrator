@@ -1,5 +1,12 @@
 # System Architecture: YouTube Knowledge Pipeline
 
+## Ampliación: grafo semántico de notas
+
+El grafo de notas añade extracción contextual, candidatos híbridos y revisión de enlaces;
+reutiliza la cola durable, Broker y editor condicional existentes. No sustituye el mantenimiento
+de claims ni cambia las responsabilidades del Core. El frontend sigue siendo Tkinter.
+La publicación automática no está certificada. Ver [arquitectura vigente del grafo](docs/knowledge_graph/01-arquitectura.md).
+
 > **Estado documental:** revisado el 23 de agosto de 2026. La síntesis vigente está en
 > [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md). La sección `Arquitectura Normativa del
 > MVP` prevalece sobre los ejemplos históricos anteriores.

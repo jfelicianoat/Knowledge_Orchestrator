@@ -8,6 +8,9 @@ from knowledge_orchestrator.domain.knowledge import KnowledgeConflict
 
 
 def note_in_reversion(connection: sqlite3.Connection, note_id: int, *, excluding: str | None = None) -> bool:
+    if connection.execute('SELECT 1 FROM graph_write_notes n JOIN graph_writes w USING(write_id) '
+                          "WHERE n.note_id=? AND w.status='APPLYING'", (note_id,)).fetchone():
+        return True
     return connection.execute('SELECT 1 FROM maintenance_reversion_notes n '
         'JOIN maintenance_reversions r USING(reversion_id) WHERE n.note_id=? '
         "AND r.status='APPLYING' AND (? IS NULL OR r.reversion_id<>?)",

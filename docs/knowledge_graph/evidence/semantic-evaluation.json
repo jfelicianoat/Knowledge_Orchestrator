@@ -1,0 +1,9 @@
+{
+  "dataset_sha256": "662962d646a8b5a64023dc7ce544d39b5f225c3c85c0597bb2e88c2c26be76bf",
+  "notes": 30,
+  "auto_publication": "NOT_CERTIFIED",
+  "labeling": "Casos sintéticos etiquetados por el constructor antes de ejecutar la evaluación. Sin anotador humano independiente. No se calibran umbrales con holdout.",
+  "status": "NOT_VERIFIED",
+  "metrics": null,
+  "reason": "No real extraction/comparison predictions supplied; fixture tests are not semantic metrics."
+}

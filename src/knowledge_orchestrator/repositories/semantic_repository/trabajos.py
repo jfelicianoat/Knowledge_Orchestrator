@@ -35,6 +35,7 @@ class TrabajosMixin(CandidatosMixin):
         request: dict,
         note_id: int | None = None,
         candidate_id: int | None = None,
+        graph_context: dict | None = None,
     ) -> SemanticJob:
         with self.database.transaction(immediate=True) as connection:
             inserted = connection.execute(
@@ -44,6 +45,9 @@ class TrabajosMixin(CandidatosMixin):
             )
             if inserted.rowcount:
                 self._audit_job_transition(connection, job_id, None, 'created')
+            if graph_context is not None:
+                connection.execute('INSERT OR IGNORE INTO graph_job_context(job_id,context_json) VALUES (?,?)',
+                                   (job_id, json.dumps(graph_context, ensure_ascii=False)))
             return _job(connection.execute("SELECT * FROM semantic_jobs WHERE job_id = ?", (job_id,)).fetchone())
 
     def list_dispatchable_jobs(self) -> list[SemanticJob]:
@@ -51,6 +55,8 @@ class TrabajosMixin(CandidatosMixin):
             rows = connection.execute(
                 "SELECT * FROM semantic_jobs WHERE status = 'READY' AND "
                 "(next_retry_at IS NULL OR next_retry_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) "
+                "AND (job_id NOT IN (SELECT job_id FROM graph_job_context) "
+                "OR (SELECT paused FROM graph_config WHERE config_id=1)=0) "
                 "ORDER BY created_at, job_id"
             ).fetchall()
             return [_job(row) for row in rows]
@@ -64,7 +70,9 @@ class TrabajosMixin(CandidatosMixin):
         with self.database.transaction(immediate=True) as connection:
             cursor = connection.execute(
                 "UPDATE semantic_jobs SET status = 'SUBMITTING', attempt = attempt + 1, "
-                "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE job_id = ? AND status = 'READY'",
+                "updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE job_id = ? AND status = 'READY' "
+                "AND (job_id NOT IN (SELECT job_id FROM graph_job_context) "
+                "OR (SELECT paused FROM graph_config WHERE config_id=1)=0)",
                 (job_id,),
             )
             if cursor.rowcount != 1:
@@ -178,6 +186,7 @@ class TrabajosMixin(CandidatosMixin):
         with closing(self.database.connect()) as connection:
             rows = connection.execute(
                 "SELECT * FROM semantic_jobs WHERE kind = 'EXTRACT' AND note_id = ? "
+                "AND job_id NOT IN (SELECT job_id FROM graph_job_context) "
                 "ORDER BY created_at, rowid",
                 (note_id,),
             ).fetchall()

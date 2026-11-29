@@ -13,6 +13,7 @@ from urllib.parse import parse_qs
 from knowledge_orchestrator.api.auth import ApiAuth
 from knowledge_orchestrator.api.automation import dispatch as automation_dispatch
 from knowledge_orchestrator.api.contracts import validate
+from knowledge_orchestrator.api.graph import dispatch as graph_dispatch
 from knowledge_orchestrator.api.openapi import ROUTES, specification
 from knowledge_orchestrator.api.reversions import dispatch as reversion_dispatch
 from knowledge_orchestrator.domain.knowledge import KnowledgeConflict, KnowledgeState
@@ -79,7 +80,7 @@ class KnowledgeApi:
             ids: dict = match.groupdict()
             for name, value in list(ids.items()):
                 if name not in {'query_id', 'ingestion_id', 'change_id', 'batch_id', 'simulation_id', 'run_id',
-                                'reversion_id', 'retrieval_id'}:
+                                'reversion_id', 'retrieval_id', 'relation_id'}:
                     if not value.isdecimal() or not 1 <= int(value) <= 2**63 - 1:
                         raise ValueError('Identificador inválido')
                     ids[name] = int(value)
@@ -138,6 +139,10 @@ class KnowledgeApi:
                     raise ValueError('Falta q')
                 continue
             value = int(values[name][0]) if spec['type'] == 'integer' else values[name][0]
+            if spec['type'] == 'boolean':
+                if value not in {'true', 'false'}:
+                    raise ValueError('Booleano de consulta inválido')
+                value = value == 'true'
             validate(value, spec, name)
             result[name] = value
         return result
@@ -161,6 +166,8 @@ class KnowledgeApi:
         return body
 
     def dispatch(self, method: str, route: str, ids: dict, query: dict, body: dict, owner: str, key: str) -> tuple:
+        if route == '/graph' or route.startswith('/graph/'):
+            return 200, graph_dispatch(self.runtime, method, route, ids, query, body, owner, key), {}
         runtime = self.runtime
         if route.startswith('/review-reversions') or route == '/review-publications':
             return reversion_dispatch(runtime, method, route, ids, query, body, owner, key)

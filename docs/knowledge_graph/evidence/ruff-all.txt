@@ -1,0 +1,5 @@
+src\knowledge_orchestrator\ui\dashboard\trabajo_detalle.py:249:121: E501 Line too long (147 > 120)
+tests\test_importar_apuntes_cuarentena_2026_11_16.py:42:37: UP012 [*] Unnecessary call to `encode` as UTF-8
+tests\test_importar_apuntes_cuarentena_2026_11_16.py:47:121: E501 Line too long (121 > 120)
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

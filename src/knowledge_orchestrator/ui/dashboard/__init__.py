@@ -49,7 +49,7 @@ from knowledge_orchestrator.ui.dashboard.configuracion import (
     data_root_label,
 )
 from knowledge_orchestrator.ui.dashboard.estilo import FONT, FONT_SEMIBOLD, ICON_FONT, ICONS, TONES
-from knowledge_orchestrator.ui.dashboard.servicios import ServiciosMixin
+from knowledge_orchestrator.ui.graph_panel import GraphMixin
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +72,7 @@ NAVIGATION: tuple[tuple[str, tuple[tuple[str, str, str], ...]], ...] = (
     ("CONOCIMIENTO", (
         ("library", "Biblioteca", "library"),
         ("knowledge", "Afirmaciones", "claims"),
+        ("graph", "Grafo de conocimiento", "claims"),
         ("sources", "Fuentes", "sources"),
     )),
     ("SISTEMA", (
@@ -94,7 +95,7 @@ class NavParts:
     badge: tk.Label
 
 
-class OrchestratorDashboard(ServiciosMixin):
+class OrchestratorDashboard(GraphMixin):
     """La ventana completa: barra lateral, páginas y pie."""
 
     def __init__(self, runtime: OrchestratorRuntime) -> None:
@@ -154,6 +155,7 @@ class OrchestratorDashboard(ServiciosMixin):
         self._build_config()
         self._build_sources()
         self._build_knowledge()
+        self._build_graph()
         self._build_operations()
         self._build_services()
 
@@ -325,7 +327,7 @@ class OrchestratorDashboard(ServiciosMixin):
         if force or self._auto_refresh:
             pages = {"library": self._refresh_library, "sources": self._refresh_sources,
                      "knowledge": self._refresh_knowledge, "operations": self._refresh_flow,
-                     "services": self._refresh_services}
+                     "services": self._refresh_services, "graph": self._refresh_graph}
             steps = [self._drain_events, self._refresh_dashboard, self._refresh_work,
                      *([pages[self._current_page]] if self._current_page in pages else []),
                      self._refresh_reviews, self._refresh_topics, self._refresh_profiles,

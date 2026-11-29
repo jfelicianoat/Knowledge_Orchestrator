@@ -1,0 +1,9 @@
+{
+  "synthetic_notes": true,
+  "editor": "FakeNoteEditor, not real Obsidian",
+  "before_sha256": "398e26379a3edd49650a666c1f1b6c5d6db8ad847610ca1cc46af76b8f43dcbc",
+  "after_sha256": "5d68d53e8a7cd000f6b37ad3e2a3235abccbfbf04d6063336286d326badf2697",
+  "restored_sha256": "398e26379a3edd49650a666c1f1b6c5d6db8ad847610ca1cc46af76b8f43dcbc",
+  "exact_reversion": true,
+  "semantic_hash_unchanged": true
+}

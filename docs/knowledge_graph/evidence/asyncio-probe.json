@@ -1,0 +1,7 @@
+{
+  "scope": "Native asyncio initialization only, no external HTTP or inference",
+  "python": "3.14.0",
+  "status": "TIMEOUT",
+  "timeout_seconds": 8,
+  "stderr": "Timeout (0:00:04)!\nThread 0x000184f8 (most recent call first):\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\socket.py\", line 298 in accept\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\socket.py\", line 633 in _fallback_socketpair\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\proactor_events.py\", line 784 in _make_self_pipe\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\proactor_events.py\", line 637 in __init__\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\windows_events.py\", line 316 in __init__\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\events.py\", line 732 in new_event_loop\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\events.py\", line 844 in new_event_loop\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\runners.py\", line 146 in _lazy_init\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\runners.py\", line 59 in __enter__\n  File \"C:\\Users\\jfeli\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\asyncio\\runners.py\", line 203 in run\n  File \"<string>\", line 1 in <module>\n"
+}

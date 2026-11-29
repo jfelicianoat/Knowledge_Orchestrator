@@ -33,9 +33,11 @@ from knowledge_orchestrator.services.broker_connection import load_broker_settin
 from knowledge_orchestrator.services.broker_dispatch import BrokerDispatcher, BrokerPoller
 from knowledge_orchestrator.services.classification import TopicClassifier
 from knowledge_orchestrator.services.domain_enrichment import DomainEnrichmentService
+from knowledge_orchestrator.services.graph_publication import GraphPublicationService
 from knowledge_orchestrator.services.ingestion import IngestionService
 from knowledge_orchestrator.services.knowledge import KnowledgeService
 from knowledge_orchestrator.services.knowledge_access import KnowledgeAccess
+from knowledge_orchestrator.services.knowledge_graph import KnowledgeGraphService
 from knowledge_orchestrator.services.knowledge_query import KnowledgeQueryProcessor, KnowledgeQueryService
 from knowledge_orchestrator.services.maintenance_reversion import MaintenanceReversionService
 from knowledge_orchestrator.services.model_discovery import ModelDiscoveryService
@@ -117,8 +119,26 @@ class OrchestratorRuntime:
     note_reconciliation: NoteReconciliationService = field(init=False)
     event_log: EventLogWorker = field(init=False)
     backup_worker: BackupWorker | None = None
+    knowledge_graph: KnowledgeGraphService = field(init=False)
 
     def __post_init__(self) -> None:
+        self.knowledge_graph = KnowledgeGraphService(self.database, self.paths.obsidian_vault,
+                                                   self.semantic_maintenance, self.note_index)
+        self.knowledge_graph.writer = GraphPublicationService(self.knowledge_graph, self.semantic_maintenance)
+        self.semantic_maintenance.graph_handler = self.knowledge_graph
+        previous_published = self.publication.on_published
+
+        def on_published(note) -> None:
+            if previous_published is not None:
+                previous_published(note)
+            # Publication is already durable. A graph error never loses the note.
+            try:
+                self.knowledge_graph.on_published(note.note_id)
+            except Exception as error:
+                self.repository.record_event('GRAPH_DEFERRED', 'Indexación del grafo pendiente',
+                                             details={'note_id': note.note_id, 'error': str(error)})
+
+        self.publication.on_published = on_published
         self.api_server = ApiServerController(self)
         self.event_log = EventLogWorker(self.database)
         self.note_reconciliation = NoteReconciliationService(
@@ -143,6 +163,7 @@ class OrchestratorRuntime:
         self.workflow_repository.upgrade_legacy_ready_requests()
         self.publication.recover()
         self.semantic_maintenance.recover()
+        self.knowledge_graph.writer.recover()
         self.maintenance_reversion.recover()
         self.review_batches.repository.recover()
         self.automation_execution.repository.recover()

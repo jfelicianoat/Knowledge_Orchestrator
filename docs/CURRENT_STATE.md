@@ -1,5 +1,15 @@
 # Estado vigente de Knowledge Orchestrator
 
+**29-nov-2026 — Grafo de conocimiento (entrega en revisión).** Migración032 aditiva;
+extracción contextual y relaciones tipadas reutilizando semantic_jobs, FTS5, vectores y
+Obsidian Bridge. Nueva sección Tk y rutas `/api/v1/graph`. Modo inicial de simulación/revisión,
+sin publicación automática. Pruebas dirigidas sobre bóvedas temporales, editor simulado y
+benchmark sintético hasta10000 notas. Faltan aceptación semántica real, recorrido completo
+de Obsidian/UI y regresión total por límites del entorno. La continuación añade análisis
+por fragmentos de hasta 12.000 caracteres, resultados parciales persistentes y comparación
+por extractos con citas trasladadas al texto completo; elimina el rechazo por superar 64k.
+[Veredicto y trazabilidad](knowledge_graph/12-veredicto-final.md).
+
 Incremento 44, **16 de noviembre de 2026 — 0.5.17, apuntes en cuarentena**. Diez apuntes ya hechos dejados en la carpeta vigilada acababan en «Necesitan atención» como «El archivo no tiene el formato de una captura» (8 guardados en ANSI/cp1252, 2 sin frontmatter). Ahora: «Importar como apuntes» en el detalle de una incidencia CONTRACT_VALIDATION_FAILED y «Importar como apuntes (N)» bajo la lista convierten el fichero de `failed/contracts` con `build_capture(own_notes=True)` (publicado tal cual, OWN_NOTE) y cierran la incidencia; si ya estaba importado solo se cierra. `markdown_import.decode_text` acepta ANSI de Windows además de UTF-8. `detect_title` quita la negrita del título de la plantilla y, si el primer encabezado es una sección genérica («Idea principal», «Resumen ejecutivo»…), usa el nombre del fichero. Pruebas `tests/test_importar_apuntes_cuarentena_2026_11_16.py` y dos nuevas en `test_markdown_import.py`; recorrido con la ventana real y copias de dos ficheros reales: entran a cuarentena, se convierten, la ingesta los acepta y no queda incidencia. Manual actualizado. **0.5.18 (mismo día)**: «Cerrar ya importados (N)» bajo la lista cierra de una vez las incidencias DUPLICATE_CAPTURE (`_close_all_duplicates`); los botones de «Necesitan atención» pasan a su propia fila (con la ventana estrecha el tercero se cortaba) y «Enviar todos» se oculta cuando no hay nada que enviar.
 
 Incremento 43, **14 de noviembre de 2026 — 0.5.16, plan de cambios del 13-nov** (`D:\Desarrollo\docs\Evaluaciones para todas las apps`). KN-01: la transcripción, el canal y el título ya no pueden abrir ni cerrar los bloques del prompt (`neutralize_host_tags` inserta un WORD JOINER tras «<»; `unshield` lo retira) y el bloque de sistema avisa de que son datos externos. KN-02: un segundo `stop()` termina un cierre de la API que tardó más de 3 s (antes quedaba en STOPPING para siempre). Sin `LOCALAPPDATA`, la conexión con Core se busca en `~/.ai_os_core` y, sin perfil de usuario, no hay conexión. CI en GitHub Actions (ruff, mypy, pytest) y Dependabot; `p.out` y `graphify-out/` dejan de versionarse. 718 tests; EXE comprobado con `--root <tmp> --full-backup` (manifiesto 0.5.16). KN-03 queda a la espera de que el Broker ignore los bloques de datos (AB-07).

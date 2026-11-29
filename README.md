@@ -1,5 +1,16 @@
 # Knowledge Orchestrator — Desktop Pipeline
 
+## Grafo de conocimiento entre notas
+
+La sección **Conocimiento → Grafo de conocimiento** permite analizar conceptos y relaciones
+por contenido, revisarlas y simular sus enlaces antes de aplicarlos mediante Obsidian Bridge.
+Incluye indexación de notas existentes, análisis reanudable de notas largas por fragmentos,
+incremental opcional, copias y reversión. La publicación
+automática permanece bloqueada y la aceptación semántica real está pendiente.
+Consulta el [manual](docs/knowledge_graph/10-manual-usuario.md), la
+[arquitectura](docs/knowledge_graph/01-arquitectura.md) y el
+[veredicto con límites de verificación](docs/knowledge_graph/12-veredicto-final.md).
+
 Orquestador de escritorio que conecta la captura de contenido con el procesamiento por LLMs y la publicación en Obsidian. Orquesta workflows de conocimiento —chunking, síntesis, extracción de afirmaciones y comparación semántica— mientras AI Broker ejecuta la estrategia técnica. El validador acepta el contrato aditivo 2.11, con juicios System-1 opcionales y conserva compatibilidad con 2.8 y 2.9; el aviso de versión compara ya contra un mínimo numérico, no contra una cadena exacta (ver [`docs/CURRENT_STATE.md`](docs/CURRENT_STATE.md)).
 
 La configuración y las demostraciones de reranking y filtrado de transcripciones están en

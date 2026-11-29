@@ -23,11 +23,13 @@ from knowledge_orchestrator.api.contracts import (
     SOURCE_UPDATE,
     STATE,
 )
+from knowledge_orchestrator.api.graph import ROUTES as GRAPH_ROUTES
 from knowledge_orchestrator.api.response_schemas import SCHEMAS, response_schema
 from knowledge_orchestrator.api.reversions import ROUTES as REVERSION_ROUTES
 
 # Método, ruta, permiso, descripción, cuerpo, parámetros de consulta.
 ROUTES: list[tuple[str, str, str, str, dict | None, dict]] = [
+    *GRAPH_ROUTES,
     *REVERSION_ROUTES,
     ('GET', '/automation/policies', 'governance', 'Políticas registradas', None, PAGINATION),
     ('POST', '/automation/policies', 'governance', 'Crear política desactivada', POLICY, {}),

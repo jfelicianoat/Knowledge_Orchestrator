@@ -80,6 +80,7 @@ class SemanticMaintenanceService(PromptsMixin, AnalisisMixin):
         self.repository = repository
         self.checkpoint = checkpoint or (lambda _name: None)
         self.note_editor = note_editor if note_editor is not None else UnconfiguredNoteEditor()
+        self.graph_handler: Any = None
 
     def ingest_embedding_result(self, claim_id: int, model: str, payload: Mapping[str, Any]) -> None:
         # Nativo del Broker: `result.embedding`. Se sigue aceptando `{"vector": …}`
@@ -238,6 +239,11 @@ class SemanticMaintenanceService(PromptsMixin, AnalisisMixin):
             raise SemanticContractError("El Broker no devolvió JSON semántico estricto") from error
         if not isinstance(payload, Mapping):
             raise SemanticContractError("El resultado semántico debe ser un objeto JSON")
+        if job.job_id.startswith('graph_'):
+            if self.graph_handler is None:
+                raise SemanticContractError('El servicio de grafo no está disponible')
+            self.graph_handler.process_job_result(job, dict(payload))
+            return
         if job.kind == "EXTRACT":
             if job.note_id is None:
                 raise SemanticContractError("Job de extracción sin nota")

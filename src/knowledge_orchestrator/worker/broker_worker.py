@@ -239,6 +239,9 @@ class BrokerWorker:
 
     async def _semantic_cycle(self) -> None:
         assert self.semantic_processor is not None
+        graph = getattr(self.semantic_processor.service, 'graph_handler', None)
+        if graph is not None:
+            await self._stage('grafo de conocimiento', self._graph_cycle)
         semantic_accepted = await self.semantic_processor.dispatch_once()
         semantic_updated = await self.semantic_processor.poll_once()
         if semantic_accepted or semantic_updated:
@@ -247,6 +250,10 @@ class BrokerWorker:
                 f"Jobs semánticos aceptados: {semantic_accepted}; actualizados: {semantic_updated}",
                 {"accepted": semantic_accepted, "updated": semantic_updated},
             )
+
+    async def _graph_cycle(self) -> None:
+        assert self.semantic_processor is not None
+        self.semantic_processor.service.graph_handler.incremental_tick()
 
     async def _query_cycle(self) -> None:
         assert self.query_processor is not None

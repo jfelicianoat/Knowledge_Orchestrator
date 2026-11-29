@@ -43,11 +43,13 @@ class OperationsSnapshots:
         """
 
         latest = ("j.created_at = (SELECT MAX(x.created_at) FROM semantic_jobs x WHERE x.kind = j.kind AND "
+                  "substr(x.job_id,1,6)<>'graph_' AND "
                   "{key} = j.{column})")
         with closing(self.database.connect(readonly=True)) as connection:
             notes = [row[0] for row in connection.execute(
                 "SELECT j.note_id FROM semantic_jobs j JOIN notes n ON n.note_id = j.note_id "
                 "WHERE j.kind = 'EXTRACT' AND j.status = 'ERROR' AND n.status = 'PUBLISHED' AND "
+                "substr(j.job_id,1,6)<>'graph_' AND "
                 + latest.format(key='x.note_id', column='note_id') + " ORDER BY j.note_id")]
             candidates = [row[0] for row in connection.execute(
                 "SELECT j.candidate_id FROM semantic_jobs j JOIN update_candidates c "
@@ -80,7 +82,9 @@ class OperationsSnapshots:
         with closing(self.database.connect(readonly=True)) as connection:
             row = connection.execute(
                 "WITH latest AS (SELECT note_id, status FROM semantic_jobs j WHERE kind = 'EXTRACT' AND "
+                "substr(j.job_id,1,6)<>'graph_' AND "
                 "created_at = (SELECT MAX(created_at) FROM semantic_jobs x WHERE x.kind = 'EXTRACT' "
+                "AND substr(x.job_id,1,6)<>'graph_' "
                 "AND x.note_id = j.note_id)) "
                 "SELECT (SELECT COUNT(*) FROM notes WHERE status = 'PUBLISHED') AS published, "
                 "(SELECT COUNT(DISTINCT note_id) FROM knowledge_claims) AS indexed, "
@@ -136,7 +140,7 @@ class OperationsSnapshots:
                           "('DISPUTED','UNCERTAIN','REVIEW_REQUIRED')",
                 'sources': "SELECT count(*) FROM monitored_sources WHERE json_extract(config_json,'$.enabled')=1",
                 'changes': "SELECT count(*) FROM source_changes WHERE status IN ('REVIEW','READY')",
-                'analysis': "SELECT count(*) FROM semantic_jobs WHERE status "
+                'analysis': "SELECT count(*) FROM semantic_jobs WHERE substr(job_id,1,6)<>'graph_' AND status "
                             "IN ('READY','SUBMITTING','QUEUED','PROCESSING')",
                 'proposals': 'SELECT count(*) FROM update_candidates s WHERE ' + PENDING_PROPOSALS,
                 'applied': "SELECT count(*) FROM update_candidates WHERE status='APPLIED'",
@@ -169,7 +173,9 @@ class OperationsSnapshots:
                        'errors': 's.delivery_error IS NOT NULL', 'all': '1=1'}
             order = 's.observed_at DESC,s.change_id'
         elif kind == 'analysis':
-            source = 'semantic_jobs s LEFT JOIN notes n ON n.note_id=s.note_id LEFT JOIN captures c USING(capture_id)'
+            source = ("(SELECT * FROM semantic_jobs WHERE substr(job_id,1,6)<>'graph_') s "
+                      'LEFT JOIN notes n ON n.note_id=s.note_id '
+                      'LEFT JOIN captures c USING(capture_id)')
             fields = ("s.job_id AS id,COALESCE(c.title,'Análisis') AS title,s.status,s.updated_at AS updated,"
                       's.kind,s.candidate_id,s.broker_task_id,s.error_code,n.capture_id,s.attempt,'
                       's.note_id,s.error_message')

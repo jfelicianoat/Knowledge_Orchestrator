@@ -1,5 +1,15 @@
 # Data Contracts & Communication Schemas
 
+## Contratos aditivos del grafo de notas (29-nov-2026)
+
+`services/graph_content.py` define extracción, evidencia literal y once relaciones de notas.
+Los offsets se refieren al contenido canónico de análisis; los hashes completos protegen la
+edición documental. Los trabajos usan la cola existente y contexto adicional versionado;
+las relaciones nunca autorizan sustituciones de claims. La Knowledge API expone `/graph`,
+`/graph/notes`, `/graph/notes/{document_id}`, `/graph/relations`, `/graph/reindex` y decisiones
+de revisión, con los scopes existentes. Véanse [contratos detallados](docs/knowledge_graph/03-contratos-semanticos.md)
+y [veredicto](docs/knowledge_graph/12-veredicto-final.md).
+
 > **Precedencia:** revisión 23 de agosto de 2026. `Contratos Normativos v1` define la
 > captura interoperable. Para Broker, el código de `domain/broker_contracts.py` es la
 > autoridad ejecutable: acepta el baseline 2.8 y campos aditivos 2.9 y 2.10. Las secciones 1-7 y

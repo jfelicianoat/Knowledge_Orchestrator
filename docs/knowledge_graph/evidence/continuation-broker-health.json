@@ -1,0 +1,6 @@
+{
+  "probe": "Broker health only; no inference or note content",
+  "tls_verification": true,
+  "status": "UNAVAILABLE",
+  "error_type": "ConnectError"
+}

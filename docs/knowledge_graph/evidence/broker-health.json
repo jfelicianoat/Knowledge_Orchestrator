@@ -1,0 +1,5 @@
+{
+  "probe": "Broker health only; no inference",
+  "status": "UNAVAILABLE",
+  "error_type": "ConnectError"
+}

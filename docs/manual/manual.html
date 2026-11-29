@@ -104,6 +104,7 @@
     <li><a href="#cli"><span class="n">18</span>Línea de comandos: copias y diagnóstico</a></li>
     <li><a href="#problemas"><span class="n">19</span>Solución de problemas</a></li>
     <li><a href="#flujos"><span class="n">20</span>Resumen de todos los flujos</a></li>
+    <li><a href="#grafo"><span class="n">21</span>Grafo de conocimiento entre notas</a></li>
   </ol>
 </section>
 
@@ -726,5 +727,25 @@ python -m knowledge_orchestrator.app --ui   (con PYTHONPATH=src y el entorno .ve
   </table>
 </section>
 
+<section class="chapter" id="grafo">
+  <h2>21. Grafo de conocimiento entre notas</h2>
+  <p>En <b>Conocimiento → Grafo de conocimiento</b> puedes analizar conceptos y conexiones
+  por el contenido de las notas. La selección muestra conceptos, citas, temas y relaciones
+  explicadas; <b>Solo aisladas</b> ayuda a localizar notas sin conexiones aprobadas.</p>
+  <p>Empieza por <b>Simular indexación</b> sobre una copia de la bóveda. Después indexa una
+  muestra, revisa las evidencias y usa Aprobar, Rechazar o Bloquear. Aprobar una relación no
+  modifica archivos. <b>Simular enlaces</b> muestra los cambios; la aplicación del lote
+  requiere una acción expresa y el puente de Obsidian de esa bóveda.</p>
+  <p>Se conservan el texto, propiedades y enlaces manuales. Se guardan copias anteriores;
+  <b>Revertir último cambio</b> prepara otra vista previa y comprueba que no haya una edición
+  posterior. Un conflicto debe resolverse desde Biblioteca, sin tocar SQLite a mano.</p>
+  <p>La indexación incremental es opcional. Pausar detiene nuevos envíos; cancelar descarta
+  resultados pendientes, sin borrar notas. La publicación automática está bloqueada porque
+  falta la validación semántica real. Las notas largas se analizan por fragmentos y conservan
+  los resultados al reiniciar. La nota termina de indexarse al completar todas sus partes;
+  los trabajos fallidos se muestran para revisión. La entrega todavía no tiene aprobación global.</p>
+  <p>Consulta el <a href="../knowledge_graph/10-manual-usuario.md">manual detallado</a> y el
+  <a href="../knowledge_graph/12-veredicto-final.md">veredicto y requisitos pendientes</a>.</p>
+</section>
 </body>
 </html>

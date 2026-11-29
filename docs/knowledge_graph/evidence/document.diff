@@ -1,0 +1,13 @@
+--- before.md
++++ after.md
+@@ -14,3 +14,10 @@
+ 
+ ## Resumen
+ El backtesting y WFO evalúan estrategias de trading.
++
++
++<!-- KO:RELATIONS:START -->
++## Notas relacionadas — KO
++
++- [Documento graph_b  graph_b ](Documento%20graph_b%20%5Bgraph_b%5D.md) — COMPLEMENTS: Comparte validación mediante backtesting y WFO.
++<!-- KO:RELATIONS:END -->

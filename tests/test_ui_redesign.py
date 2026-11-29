@@ -39,7 +39,7 @@ class NavigationTests(unittest.TestCase):
     def test_every_page_appears_once_with_its_existing_key(self) -> None:
         keys = [key for _section, entries in NAVIGATION for key, _label, _icon in entries]
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(set(keys), {"home", "work", "review", "library", "knowledge", "sources",
+        self.assertEqual(set(keys), {"home", "work", "review", "library", "knowledge", "graph", "sources",
                                      "operations", "services", "topics", "config"})
 
 
