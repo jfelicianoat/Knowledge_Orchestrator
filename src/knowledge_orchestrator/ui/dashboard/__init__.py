@@ -43,6 +43,7 @@ from tkinter import messagebox, ttk
 
 from knowledge_orchestrator import __version__
 from knowledge_orchestrator.runtime import OrchestratorRuntime
+from knowledge_orchestrator.services.knowledge import VAULT_CHECK, vault_check_text
 from knowledge_orchestrator.ui.dashboard.configuracion import (
     available_profile_strategies,
     data_root_label,
@@ -295,12 +296,21 @@ class OrchestratorDashboard(ServiciosMixin):
         tk.Label(
             footer, textvariable=self.status_var, bg=c["sidebar"], fg=c["muted"], anchor="w", font=(FONT, 9),
         ).grid(row=0, column=1, sticky="nsew")
+        self.vault_check_var = tk.StringVar(value="")
+        tk.Label(
+            footer, textvariable=self.vault_check_var, bg=c["sidebar"], fg=c["muted"], anchor="e", font=(FONT, 9),
+        ).grid(row=0, column=2, sticky="nse", padx=(12, 0))
+        self.after(1000, self._tick_vault_check)
         self.refresh_button = tk.Button(
             footer, text="Pausar actualización", command=self._toggle_refresh, bg=c["sidebar"],
             fg=c["accent"], activebackground=c["raised"], activeforeground=c["accent"], relief="flat",
             borderwidth=0, font=(FONT, 9), padx=18, cursor="hand2",
         )
-        self.refresh_button.grid(row=0, column=2, sticky="nse")
+        self.refresh_button.grid(row=0, column=3, sticky="nse")
+
+    def _tick_vault_check(self) -> None:
+        self.vault_check_var.set(vault_check_text(VAULT_CHECK))
+        self.after(1000, self._tick_vault_check)
 
     # -------------------------------------------------------------- refresco
 

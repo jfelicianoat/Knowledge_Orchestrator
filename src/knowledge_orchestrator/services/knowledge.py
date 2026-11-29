@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
+import time
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 
 from knowledge_orchestrator.repositories.knowledge_repository import KnowledgeRepository
@@ -13,6 +16,43 @@ from knowledge_orchestrator.repositories.knowledge_repository import KnowledgeRe
 #: ficheros de la bóveda cuando no ha cambiado nada (auditoría H18). Si cambian
 #: el tamaño o la fecha, o el hash esperado, se vuelve a leer el fichero.
 _OBSERVATIONS: dict[tuple[str, int], tuple[str, int, int, str, str | None]] = {}
+
+#: Una sola comprobación completa a la vez: con la bóveda en Drive cada una tarda
+#: minutos y dos en paralelo (arranque + pantalla) se estorbaban leyendo lo mismo.
+#: La que espera encuentra luego todo en `_OBSERVATIONS` y termina enseguida.
+_FULL_CHECK = threading.Lock()
+
+
+@dataclass
+class VaultCheckProgress:
+    """Avance de la comprobación completa en curso, para enseñarlo en la ventana."""
+
+    running: bool = False
+    done: int = 0
+    total: int = 0
+    started: float = 0.0
+
+    def remaining_seconds(self) -> float | None:
+        if not self.running or self.done < 10:
+            return None
+        return (time.monotonic() - self.started) / self.done * (self.total - self.done)
+
+
+VAULT_CHECK = VaultCheckProgress()
+
+
+def vault_check_text(progress: VaultCheckProgress) -> str:
+    """«Comprobando bóveda: 1079 de 2746 notas (39 %) · faltan ~14 min», o vacío si no hay ninguna."""
+
+    if not progress.running or not progress.total:
+        return ""
+    text = (f"Comprobando bóveda: {progress.done} de {progress.total} notas "
+            f"({progress.done * 100 // progress.total} %)")
+    remaining = progress.remaining_seconds()
+    if remaining is None:
+        return text + " · calculando lo que falta…"
+    minutes = round(remaining / 60)
+    return text + (f" · faltan ~{minutes} min" if minutes >= 1 else " · falta menos de 1 min")
 
 
 def _observe(database_path: str, note_id: int, vault_path: str, expected: str) -> str | None:
@@ -41,6 +81,15 @@ class KnowledgeService:
         """
         if note_ids is not None and not note_ids:
             return {}
+        if note_ids is not None:
+            return self._reconcile(note_ids, None)
+        with _FULL_CHECK:
+            try:
+                return self._reconcile(None, VAULT_CHECK)
+            finally:
+                VAULT_CHECK.running = False
+
+    def _reconcile(self, note_ids: list[int] | None, progress: VaultCheckProgress | None) -> dict[int, str]:
         database = self.repository.database
         only = "" if note_ids is None else f" AND note_id IN ({','.join('?' * len(note_ids))})"
         with closing(database.connect(readonly=True)) as connection:
@@ -53,7 +102,11 @@ class KnowledgeService:
                      for row in connection.execute(
                          'SELECT note_id, state, observed_hash, expected_hash FROM knowledge_reconciliation')}
         result = {}
+        if progress is not None:
+            progress.done, progress.total, progress.started, progress.running = 0, len(notes), time.monotonic(), True
         for note in notes:
+            if progress is not None:
+                progress.done += 1
             try:
                 observed = _observe(str(database.path), note['note_id'], note['vault_path'], note['content_hash'])
                 state = 'IN_SYNC' if observed == note['content_hash'] else 'CONFLICT'

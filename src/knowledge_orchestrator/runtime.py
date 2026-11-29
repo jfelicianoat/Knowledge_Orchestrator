@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -62,6 +64,7 @@ from knowledge_orchestrator.worker.ingestion_worker import IngestionWorker
 from knowledge_orchestrator.worker.review_worker import ReviewWorker
 from knowledge_orchestrator.worker.source_worker import SourceWorker
 
+logger = logging.getLogger(__name__)
 
 @dataclass(slots=True)
 class OrchestratorRuntime:
@@ -122,8 +125,13 @@ class OrchestratorRuntime:
             self.database, self.paths.obsidian_vault, self.semantic_maintenance,
         )
 
-    def recover_once(self, *, ingest_inbox: bool = True) -> RecoveryReport:
-        """Deja el sistema en un estado reanudable antes de meter trabajo nuevo."""
+    def recover_once(self, *, ingest_inbox: bool = True, check_vault: bool = True) -> RecoveryReport:
+        """Deja el sistema en un estado reanudable antes de meter trabajo nuevo.
+
+        `check_vault=False` deja fuera el contraste de todas las notas con la bóveda:
+        con 2746 notas en Google Drive tardaba ~25 min y retenía la bandeja y el
+        Broker (21-nov-2026). `start()` lo hace después, en segundo plano.
+        """
 
         self.sources.deliver_ready()
         self.api_ingestion.deliver_pending()
@@ -138,7 +146,8 @@ class OrchestratorRuntime:
         self.maintenance_reversion.recover()
         self.review_batches.repository.recover()
         self.automation_execution.repository.recover()
-        self.knowledge.reconcile()
+        if check_vault:
+            self.knowledge.reconcile()
         # Cada nota y cada documento se recuperan por separado (auditoría H03):
         # una nota movida o ilegible se anota y exige atención, pero el
         # escritorio y los workers arrancan igual para todo lo demás.
@@ -159,7 +168,10 @@ class OrchestratorRuntime:
         return report
 
     def start(self) -> RecoveryReport:
-        report = self.recover_once(ingest_inbox=True)
+        # La bandeja la vacía el vigilante (rescan inmediato): ingerirla aquí retenía la
+        # ventana ~2 s por fichero e ignoraba «Congelar ingesta» (27-nov-2026).
+        report = self.recover_once(ingest_inbox=False, check_vault=False)
+        threading.Thread(target=self._check_vault, name="vault-check", daemon=True).start()
         self.event_log.start()
         self.watcher.start()
         self.broker_worker.start()
@@ -169,6 +181,12 @@ class OrchestratorRuntime:
         if self.backup_worker is not None:
             self.backup_worker.start()
         return report
+
+    def _check_vault(self) -> None:
+        try:
+            self.knowledge.reconcile()
+        except Exception:
+            logger.exception("Falló la comprobación de la bóveda en segundo plano")
 
     def stop(self) -> None:
         if self.backup_worker is not None:
