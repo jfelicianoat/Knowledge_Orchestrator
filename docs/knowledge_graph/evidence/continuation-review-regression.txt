@@ -1,0 +1,5 @@
+MOCK-ONLY adaptation: no real event loop, sockets or network concurrency certified.
+........................................................................ [ 46%]
+........................................................... [ 84%]
+........................                               [100%]
+155 passed, 31 subtests passed in 98.34s (0:01:38)

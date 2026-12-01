@@ -1,5 +1,14 @@
 # Estado vigente de Knowledge Orchestrator
 
+**30-nov-2026 - Broker real verificado en una muestra de desarrollo.** Salud HTTP 200,
+contrato 2.12 y autenticación usando la conexión existente de Core. Dos notas sintéticas
+se indexan y comparan con `granite4.1:30b` local. La prueba descubre y corrige posiciones
+mal contadas de citas literales únicas y una equivalencia contextual de Monte Carlo.
+Los tres trabajos terminan correctamente; la relación queda pendiente de revisión.
+No equivale a una evaluación del holdout ni a certificación de publicación automática.
+También se ejecuta la suite nativa completa, con incidencias de entorno/plataforma
+documentadas. [Resultados y límites actuales](knowledge_graph/15-verificacion-broker-real.md).
+
 **29-nov-2026 — Grafo de conocimiento (entrega en revisión).** Migración032 aditiva;
 extracción contextual y relaciones tipadas reutilizando semantic_jobs, FTS5, vectores y
 Obsidian Bridge. Nueva sección Tk y rutas `/api/v1/graph`. Modo inicial de simulación/revisión,
@@ -9,6 +18,15 @@ de Obsidian/UI y regresión total por límites del entorno. La continuación añ
 por fragmentos de hasta 12.000 caracteres, resultados parciales persistentes y comparación
 por extractos con citas trasladadas al texto completo; elimina el rechazo por superar 64k.
 [Veredicto y trazabilidad](knowledge_graph/12-veredicto-final.md).
+
+**30-nov-2026 - Validación del evaluador y revisión del grafo.** El evaluador rechaza
+predicciones incompletas, duplicadas o ambiguas y separa la precisión del subconjunto
+publicable. La interfaz descarta lecturas tardías y evita decisiones sobre relaciones de
+otra selección. Recorrido visual parcial de Tk con dos notas sintéticas, aprobación,
+preview, aplicación y reversión mediante editor simulado. En ese checkpoint todavía
+faltaban las inferencias reales; el seguimiento posterior se recoge arriba. Obsidian
+real y publicación automática siguen sin certificar.
+[Evidencias y límites](knowledge_graph/14-validacion-evaluador-y-revision.md).
 
 Incremento 44, **16 de noviembre de 2026 — 0.5.17, apuntes en cuarentena**. Diez apuntes ya hechos dejados en la carpeta vigilada acababan en «Necesitan atención» como «El archivo no tiene el formato de una captura» (8 guardados en ANSI/cp1252, 2 sin frontmatter). Ahora: «Importar como apuntes» en el detalle de una incidencia CONTRACT_VALIDATION_FAILED y «Importar como apuntes (N)» bajo la lista convierten el fichero de `failed/contracts` con `build_capture(own_notes=True)` (publicado tal cual, OWN_NOTE) y cierran la incidencia; si ya estaba importado solo se cierra. `markdown_import.decode_text` acepta ANSI de Windows además de UTF-8. `detect_title` quita la negrita del título de la plantilla y, si el primer encabezado es una sección genérica («Idea principal», «Resumen ejecutivo»…), usa el nombre del fichero. Pruebas `tests/test_importar_apuntes_cuarentena_2026_11_16.py` y dos nuevas en `test_markdown_import.py`; recorrido con la ventana real y copias de dos ficheros reales: entran a cuarentena, se convierten, la ingesta los acepta y no queda incidencia. Manual actualizado. **0.5.18 (mismo día)**: «Cerrar ya importados (N)» bajo la lista cierra de una vez las incidencias DUPLICATE_CAPTURE (`_close_all_duplicates`); los botones de «Necesitan atención» pasan a su propia fila (con la ventana estrecha el tercero se cortaba) y «Enviar todos» se oculta cuando no hay nada que enviar.
 

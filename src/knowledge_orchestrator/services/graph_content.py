@@ -7,26 +7,14 @@ import json
 import re
 import unicodedata
 
+from knowledge_orchestrator.domain.graph_contracts import RELATIONS
+from knowledge_orchestrator.domain.graph_contracts import SYMMETRIC as SYMMETRIC
 from knowledge_orchestrator.services.prompting import TextChunker
 from knowledge_orchestrator.services.semantic_maintenance.prompts import _body_start
 
 START = "<!-- KO:RELATIONS:START -->"
 END = "<!-- KO:RELATIONS:END -->"
 ALGORITHM = "ko-note-graph/1"
-RELATIONS = (
-    "RELATED_TO",
-    "EXTENDS",
-    "COMPLEMENTS",
-    "CONTRADICTS",
-    "SUPPORTS",
-    "PREREQUISITE",
-    "APPLIES",
-    "EXAMPLE_OF",
-    "SIMILAR_TO",
-    "POTENTIAL_DUPLICATE",
-    "SUPERSEDES",
-)
-SYMMETRIC = {"RELATED_TO", "COMPLEMENTS", "CONTRADICTS", "SIMILAR_TO", "POTENTIAL_DUPLICATE"}
 ANALYSIS_CHARS = 12000
 
 
@@ -168,6 +156,29 @@ def evidence(text: str, value: dict) -> dict:
     return dict(value)
 
 
+def broker_evidence(text: str, value: dict) -> tuple[dict, bool]:
+    """Resolve a model's miscounted offsets only for a unique verbatim quote.
+
+    Public ingestion still uses evidence() and remains strict. No fuzzy matching,
+    paraphrase or normalization is allowed at this Broker response boundary.
+    """
+    try:
+        return evidence(text, value), False
+    except ValueError:
+        if not isinstance(value, dict) or set(value) != {"start", "end", "quote"}:
+            raise
+        quote = value["quote"]
+        if (
+            type(value["start"]) is not int or type(value["end"]) is not int
+            or not isinstance(quote, str) or not quote.strip()
+        ):
+            raise
+        start = text.find(quote)
+        if start < 0 or text.find(quote, start + 1) >= 0:
+            raise
+        return evidence(text, {"start": start, "end": start + len(quote), "quote": quote}), True
+
+
 def object_schema(properties: dict) -> dict:
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
 
@@ -213,6 +224,10 @@ COMPARISON['properties']['direction'] = {'type': 'string', 'enum': ['forward', '
 # Explicit contextual glossary. Same spelling in another domain is a separate identity.
 GLOSSARY = {
     "trading": {
+        "monte carlo": (
+            "monte carlo", "simulacion monte carlo", "simulaciones monte carlo",
+            "simulación de monte carlo", "simulaciones de monte carlo", "monte carlo simulation",
+        ),
         "backtesting": ("backtest", "prueba retrospectiva", "backtesting"),
         "walk forward optimization": ("wfo", "walk forward optimization"),
         "strategyquant x": ("sqx", "strategyquant x"),

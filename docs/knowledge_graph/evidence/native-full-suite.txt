@@ -1,0 +1,165 @@
+.................................................................... [  8%]
+......................................................................................................... [ 21%]
+........................................ [ 26%]
+............................s........................................ [ 35%]
+....................................................................................F....................... [ 48%]
+.................................................................. [ 56%]
+.................................................................................................................. [ 70%]
+......................................................... [ 78%]
+.......................F............................ [ 84%]
+.....F............................................... [ 91%]
+................................................................... [ 99%]
+....                                                                   [100%]
+================================== FAILURES ===================================
+________ ReplaceTreeOrderTests.test_existing_rows_follow_the_new_order ________
+
+self = <tests.test_listas_y_bandeja_2026_11_08.ReplaceTreeOrderTests testMethod=test_existing_rows_follow_the_new_order>
+
+    def test_existing_rows_follow_the_new_order(self) -> None:
+        _tk_available(self)
+>       root = tk.Tk()
+               ^^^^^^^
+
+tests\test_listas_y_bandeja_2026_11_08.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tkinter.Tk object .>, screenName = None, baseName = '__main__'
+className = 'Tk', useTk = True, sync = False, use = None
+
+    def __init__(self, screenName=None, baseName=None, className='Tk',
+                 useTk=True, sync=False, use=None):
+        """Return a new top level widget on screen SCREENNAME. A new Tcl interpreter will
+        be created. BASENAME will be used for the identification of the profile file (see
+        readprofile).
+        It is constructed from sys.argv[0] without extensions if None is given. CLASSNAME
+        is the name of the widget class."""
+        self.master = None
+        self.children = {}
+        self._tkloaded = False
+        # to avoid recursions in the getattr code in case of failure, we
+        # ensure that self.tk is always _something_.
+        self.tk = None
+        if baseName is None:
+            import os
+            baseName = os.path.basename(sys.argv[0])
+            baseName, ext = os.path.splitext(baseName)
+            if ext not in ('.py', '.pyc'):
+                baseName = baseName + ext
+        interactive = False
+>       self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       _tkinter.TclError: Can't find a usable tk.tcl in the following directories: 
+E           C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tcl8.6/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/lib/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/lib/tk8.6 C:/Users/jfeli/AppData/Local/Programs/lib/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/library
+E       
+E       C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/tk.tcl: couldn't read file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/xpTheme.tcl": no such file or directory
+E       couldn't read file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/xpTheme.tcl": no such file or directory
+E           while executing
+E       "source -encoding utf-8 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/xpTheme.tcl"
+E           ("uplevel" body line 1)
+E           invoked from within
+E       "uplevel #0 [list source -encoding utf-8 [file join $library $script]]"
+E           (procedure "ttk::LoadThemes" line 18)
+E           invoked from within
+E       "ttk::LoadThemes"
+E           (file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/ttk.tcl" line 159)
+E           invoked from within
+E       "source -encoding utf-8 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/ttk.tcl"
+E           ("uplevel" body line 1)
+E           invoked from within
+E       "uplevel \#0 [list source -encoding utf-8 $::ttk::library/ttk.tcl]"
+E           (file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/tk.tcl" line 702)
+E           invoked from within
+E       "source -encoding utf-8 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/tk.tcl"
+E           ("uplevel" body line 1)
+E           invoked from within
+E       "uplevel #0 [list source -encoding utf-8 $file]"
+E       
+E       
+E       This probably means that tk wasn't installed properly.
+
+C:\Users\jfeli\AppData\Local\Programs\Python\Python313\Lib\tkinter\__init__.py:2459: TclError
+_ PublicationConflictTests.test_recovery_detaches_leftover_link_before_recreating_a_moved_destination _
+
+self = <tests.test_publication_conflicts.PublicationConflictTests testMethod=test_recovery_detaches_leftover_link_before_recreating_a_moved_destination>
+
+    def test_recovery_detaches_leftover_link_before_recreating_a_moved_destination(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runtime, _ = self.prepare_success(Path(temporary))
+            original_link = os.link
+    
+            def interrupted_link(source, target):
+                original_link(source, target)
+                raise phase_four.SimulatedCrash("after_link")
+    
+            with patch("knowledge_orchestrator.services.publication.os.link", side_effect=interrupted_link):
+>               with self.assertRaises(phase_four.SimulatedCrash):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: SimulatedCrash not raised
+
+tests\test_publication_conflicts.py:116: AssertionError
+_ ReviewBatchTests.test_widgets_preserve_multiselection_and_clear_previous_batch_details _
+
+self = <tests.test_review_batches.ReviewBatchTests testMethod=test_widgets_preserve_multiselection_and_clear_previous_batch_details>
+
+    def test_widgets_preserve_multiselection_and_clear_previous_batch_details(self):
+        try:
+>           probe = tk.Tk()
+                    ^^^^^^^
+
+tests\test_review_batches.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tkinter.Tk object .>, screenName = None, baseName = '__main__'
+className = 'Tk', useTk = True, sync = False, use = None
+
+    def __init__(self, screenName=None, baseName=None, className='Tk',
+                 useTk=True, sync=False, use=None):
+        """Return a new top level widget on screen SCREENNAME. A new Tcl interpreter will
+        be created. BASENAME will be used for the identification of the profile file (see
+        readprofile).
+        It is constructed from sys.argv[0] without extensions if None is given. CLASSNAME
+        is the name of the widget class."""
+        self.master = None
+        self.children = {}
+        self._tkloaded = False
+        # to avoid recursions in the getattr code in case of failure, we
+        # ensure that self.tk is always _something_.
+        self.tk = None
+        if baseName is None:
+            import os
+            baseName = os.path.basename(sys.argv[0])
+            baseName, ext = os.path.splitext(baseName)
+            if ext not in ('.py', '.pyc'):
+                baseName = baseName + ext
+        interactive = False
+>       self.tk = _tkinter.create(screenName, baseName, className, interactive, wantobjects, useTk, sync, use)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       _tkinter.TclError: Can't find a usable tk.tcl in the following directories: 
+E           C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tcl8.6/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/lib/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/lib/tk8.6 C:/Users/jfeli/AppData/Local/Programs/lib/tk8.6 C:/Users/jfeli/AppData/Local/Programs/Python/library
+E       
+E       C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/tk.tcl: couldn't read file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/cursors.tcl": no such file or directory
+E       couldn't read file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/cursors.tcl": no such file or directory
+E           while executing
+E       "source -encoding utf-8 [file join $::ttk::library cursors.tcl]"
+E           (file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/ttk.tcl" line 16)
+E           invoked from within
+E       "source -encoding utf-8 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/ttk/ttk.tcl"
+E           ("uplevel" body line 1)
+E           invoked from within
+E       "uplevel \#0 [list source -encoding utf-8 $::ttk::library/ttk.tcl]"
+E           (file "C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/tk.tcl" line 702)
+E           invoked from within
+E       "source -encoding utf-8 C:/Users/jfeli/AppData/Local/Programs/Python/Python313/tcl/tk8.6/tk.tcl"
+E           ("uplevel" body line 1)
+E           invoked from within
+E       "uplevel #0 [list source -encoding utf-8 $file]"
+E       
+E       
+E       This probably means that tk wasn't installed properly.
+
+C:\Users\jfeli\AppData\Local\Programs\Python\Python313\Lib\tkinter\__init__.py:2459: TclError
+=========================== short test summary info ===========================
+FAILED tests/test_listas_y_bandeja_2026_11_08.py::ReplaceTreeOrderTests::test_existing_rows_follow_the_new_order
+FAILED tests/test_publication_conflicts.py::PublicationConflictTests::test_recovery_detaches_leftover_link_before_recreating_a_moved_destination
+FAILED tests/test_review_batches.py::ReviewBatchTests::test_widgets_preserve_multiselection_and_clear_previous_batch_details
+3 failed, 799 passed, 1 skipped, 211 subtests passed in 524.78s (0:08:44)

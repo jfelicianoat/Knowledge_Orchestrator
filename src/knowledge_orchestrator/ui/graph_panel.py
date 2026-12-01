@@ -94,6 +94,7 @@ class GraphMixin(ServiciosMixin):
         self.graph_detail.pack(fill="both", expand=True)
         self._graph_data: dict = {}
         self._graph_busy = False
+        self._graph_selection_pending = False
 
     def _graph_task(self, operation, callback=None) -> None:
         if self._graph_busy:
@@ -115,10 +116,15 @@ class GraphMixin(ServiciosMixin):
                 self.after(80, finish)
                 return
             self._graph_busy = False
-            if not ok:
-                messagebox.showerror("Grafo de conocimiento", result, parent=self)
-            elif callback:
-                callback(result)
+            try:
+                if not ok:
+                    messagebox.showerror("Grafo de conocimiento", result, parent=self)
+                elif callback:
+                    callback(result)
+            finally:
+                if self._graph_selection_pending and not self._graph_busy:
+                    self._graph_selection_pending = False
+                    self.after_idle(self._graph_selected)
 
         threading.Thread(target=work, name="ko-graph-action", daemon=True).start()
         self.after(80, finish)
@@ -152,16 +158,30 @@ class GraphMixin(ServiciosMixin):
         for item in selected:
             if self.graph_notes.exists(item):
                 self.graph_notes.selection_add(item)
+        if not self._graph_ids():
+            self._graph_clear_detail()
 
     def _graph_ids(self) -> list[int]:
         return [int(item) for item in self.graph_notes.selection()]
 
+    def _graph_clear_detail(self) -> None:
+        self._graph_data = {}
+        self.graph_relations.delete(*self.graph_relations.get_children())
+        self._graph_show("Selecciona una nota para consultar sus conceptos y relaciones.")
+
     def _graph_selected(self, _event=None) -> None:
         ids = self._graph_ids()
+        self._graph_clear_detail()
+        self._graph_selection_pending = bool(ids) and self._graph_busy
         if ids and not self._graph_busy:
             self._graph_task(lambda: self.runtime.knowledge_graph.note(ids[0]), self._graph_paint_note)
 
     def _graph_paint_note(self, data: dict) -> None:
+        ids = self._graph_ids()
+        if not ids or data["note_id"] != ids[0]:
+            self._graph_clear_detail()
+            self._graph_selection_pending = bool(ids)
+            return
         self._graph_data = data
         self.graph_relations.delete(*self.graph_relations.get_children())
         for relation in data["relations"]:
@@ -180,6 +200,10 @@ class GraphMixin(ServiciosMixin):
         self.graph_detail.configure(state="disabled")
 
     def _graph_relation_selected(self, _event=None) -> None:
+        ids = self._graph_ids()
+        if not ids or self._graph_data.get("note_id") != ids[0]:
+            self._graph_clear_detail()
+            return
         selected = self.graph_relations.selection()
         if selected:
             relation = next((r for r in self._graph_data.get("relations", []) if r["relation_id"] == selected[0]), None)
@@ -187,10 +211,16 @@ class GraphMixin(ServiciosMixin):
                 self._graph_show(json.dumps(relation, ensure_ascii=False, indent=2))
 
     def _graph_decide(self, status: str) -> None:
+        ids = self._graph_ids()
+        if not ids or self._graph_data.get("note_id") != ids[0]:
+            self.status_var.set("Espera a que se carguen las relaciones de la nota seleccionada.")
+            return
         selected = self.graph_relations.selection()
         if not selected:
             return
-        relation = next(r for r in self._graph_data["relations"] if r["relation_id"] == selected[0])
+        relation = next((r for r in self._graph_data.get("relations", []) if r["relation_id"] == selected[0]), None)
+        if relation is None or ids[0] not in (relation["source_id"], relation["target_id"]):
+            return
         self._graph_task(
             lambda: self.runtime.knowledge_graph.decide(
                 relation["relation_id"], status, expected_revision=relation["revision"]

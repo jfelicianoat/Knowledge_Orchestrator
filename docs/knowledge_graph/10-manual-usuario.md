@@ -24,6 +24,11 @@ solo aprueba la relación. Rechazar/Bloquear conserva la decisión frente al rep
 Reabrir decisión permite revisarla explícitamente. Relación manual pide dos citas literales,
 tipo y explicación, y también queda pendiente de revisión.
 
+Al cambiar de nota se limpia el detalle anterior. Si llega tarde una lectura de otra nota,
+se descarta y se carga la selección vigente. Aprobar, Rechazar y Bloquear solo actúan sobre
+una relación que pertenece al detalle de la nota seleccionada; filtrar esa nota fuera de
+la lista limpia su revisión.
+
 Simular enlaces abre un diff por nota seleccionada. Aplicar este lote exige la acción expresa
 en esa ventana y guarda copias anteriores. Se informa el resultado por nota: un lote puede
 tener notas aplicadas y otras en conflicto. Revertir último cambio prepara otra vista previa;

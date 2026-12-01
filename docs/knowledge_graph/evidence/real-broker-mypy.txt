@@ -1,0 +1,2 @@
+src\knowledge_orchestrator\ui\dashboard\servicios.py:113: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Success: no issues found in 177 source files

@@ -22,6 +22,7 @@ from knowledge_orchestrator.services.graph_content import (
     RELATIONS,
     SYMMETRIC,
     analysis_spans,
+    broker_evidence,
     comparison_view,
     digest,
     encoded,
@@ -292,28 +293,60 @@ class KnowledgeGraphService:
             raise ValueError("Trabajo del grafo sin contexto")
         model = model or self._job_model(job)
         if context["operation"] == "extract_part":
+            doc = self.document(context["note_id"])
+            if doc["semantic_hash"] != context["semantic_hash"]:
+                raise KnowledgeConflict("Fragmento de extracción obsoleto")
+            payload, model = self._broker_analysis(
+                doc["text"][context["start"]:context["end"]], payload, model
+            )
             if self._ingest_part(job.job_id, context, payload, model):
                 self.schedule_comparisons(context["note_id"])
         elif context["operation"] == "extract":
             doc = self.document(context["note_id"])
             if doc["semantic_hash"] != context["semantic_hash"]:
                 raise KnowledgeConflict("Extracción obsoleta")
+            payload, model = self._broker_analysis(doc["text"], payload, model)
             self.ingest_analysis(doc["note_id"], payload, model=model)
             self.schedule_comparisons(doc["note_id"])
         elif context["operation"] == "compare":
+            validate(payload, COMPARISON)
             for name in ("source", "target"):
                 if self.document(context[name + "_id"])["semantic_hash"] != context[name + "_hash"]:
                     raise KnowledgeConflict("Comparación obsoleta")
             payload = dict(payload)
+            repairs = []
             for name in ("source", "target"):
                 spans = context.get(name + "_spans")
+                text = self.document(context[name + "_id"])["text"]
+                view = "\n\n".join(text[p["start"]:p["end"]] for p in spans) if spans else text
+                original = payload[name + "_evidence"]
+                resolved, repaired = broker_evidence(view, original)
+                if repaired:
+                    repairs.append({"side": name, "model_start": original["start"], "model_end": original["end"],
+                                    "start": resolved["start"], "end": resolved["end"]})
+                payload[name + "_evidence"] = resolved
                 if spans:
-                    text = self.document(context[name + "_id"])["text"]
-                    view = "\n\n".join(text[p["start"]:p["end"]] for p in spans)
                     payload[name + "_evidence"] = mapped_evidence(text, view, spans, payload[name + "_evidence"])
+            if repairs:
+                model = {**model, "evidence_resolution": {"algorithm": "unique-literal/1", "repairs": repairs}}
             self.ingest_comparison(
                 context["source_id"], context["target_id"], payload, signals=context["signals"], model=model
             )
+
+    @staticmethod
+    def _broker_analysis(text: str, payload: dict, model: dict) -> tuple[dict, dict]:
+        validate(payload, EXTRACTION)
+        concepts, repairs = [], []
+        for index, item in enumerate(payload["concepts"]):
+            resolved, repaired = broker_evidence(text, item["evidence"])
+            concepts.append({**item, "evidence": resolved})
+            if repaired:
+                repairs.append({"concept_index": index, "model_start": item["evidence"]["start"],
+                                "model_end": item["evidence"]["end"], "start": resolved["start"],
+                                "end": resolved["end"]})
+        if repairs:
+            model = {**model, "evidence_resolution": {"algorithm": "unique-literal/1", "repairs": repairs}}
+        return {**payload, "concepts": concepts}, model
 
     def _job_model(self, job) -> dict:
         with closing(self.database.connect(readonly=True)) as c:

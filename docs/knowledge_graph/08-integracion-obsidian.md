@@ -26,3 +26,10 @@ equipo mostraba Obsidian1.15.1, pero no se controló ni modificó su bóveda de 
 El acceso a la ventana de prueba de KO agotó la autorización de Computer Use; no hay
 capturas verificadas del recorrido de interfaz o del grafo. Los tests con FakeNoteEditor
 son pruebas de dominio, no una certificación de Obsidian real.
+
+Actualización del 30-nov: sí se pudo recorrer la pantalla Tk del grafo con dos notas
+sintéticas: selección, aprobación, vista previa, aplicación y reversión. Se utilizaron
+FakeNoteEditor y una raíz temporal, sin workers ni Broker. Las capturas se observaron
+durante la sesión de inspección; no se añadieron PNG al repositorio. Este recorrido cierra
+parte de la verificación de KO, pero no acredita Obsidian, el Bridge real ni el complemento 3D.
+El ensayo reproducible está en `scripts/graph_ui_trial.py`.

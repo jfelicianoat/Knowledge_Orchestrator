@@ -52,3 +52,20 @@ Continuación posterior: 10 pruebas nuevas de notas largas y 3 de base de datos 
 pytest nativo. La regresión seleccionada ampliada pasa 133 pruebas y 13 subtests, con la
 misma adaptación mock-only para los casos que usan coroutines simuladas. No es la suite
 global. Resultados, comandos y límites en [la continuación](13-continuacion-notas-largas.md).
+
+La continuación del 30-nov añade pruebas del evaluador y de coherencia de selección:
+
+```powershell
+py -3.13 -m pytest tests/test_graph_evaluation.py tests/test_graph_review_selection.py -q
+py -3.13 scripts/graph_ui_trial.py --seconds 600
+```
+
+Los 22 casos nuevos pasan con pytest nativo. El segundo comando abre una instancia de KO
+con datos sintéticos y editor simulado, sin Broker ni workers. Se recorrieron visualmente
+selección, aprobación, preview, aplicación, reversión y filtro. No es prueba de Obsidian real.
+[Resultado y límites](14-validacion-evaluador-y-revision.md).
+
+Seguimiento posterior: asyncio nativo y Core/Broker real ya funcionan. Dos notas sintéticas
+se indexan y comparan con el modelo local. Las correcciones de citas/normalización superan
+una regresión dirigida nativa de 165 pruebas y 36 subtests. La suite global se ejecutó y
+conserva incidencias descritas en [el informe de Broker real](15-verificacion-broker-real.md).

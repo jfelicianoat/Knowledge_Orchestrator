@@ -1,0 +1,10 @@
+..F                                                                      [100%]
+================================== FAILURES ===================================
+_ PublicationConflictTests.test_recovery_detaches_leftover_link_before_recreating_a_moved_destination _
+tests\test_publication_conflicts.py:116: in test_recovery_detaches_leftover_link_before_recreating_a_moved_destination
+    with self.assertRaises(phase_four.SimulatedCrash):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SimulatedCrash not raised
+=========================== short test summary info ===========================
+FAILED tests/test_publication_conflicts.py::PublicationConflictTests::test_recovery_detaches_leftover_link_before_recreating_a_moved_destination
+1 failed, 2 passed in 5.19s

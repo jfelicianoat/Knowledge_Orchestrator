@@ -21,11 +21,11 @@ pruebas de integración pasadas. No se suman ejecuciones repetidas como pruebas 
 Mypy comprueba176 archivos. La prueba de navegación se actualiza por la nueva sección graph.
 Las pruebas síncronas de presentación y usabilidad dieron30passed con pytest nativo.
 
-NO VERIFICADO: precisión≥95% y recall≥80% con inferencias reales sobre holdout; regresión
-global completa; ejecución de Broker/asyncio real; recorrido de UI y de Obsidian/Bridge reales;
-New 3D Graph instalado; escalabilidad de toda la ingesta semántica con datos/modelos reales.
-El acceso de inspección visual agotó su autorización y la infraestructura local de sockets
-bloqueó la línea base. No se fabrican métricas ni capturas.
+NO VERIFICADO: precisión≥95% y recall≥80% con inferencias reales sobre holdout; recorrido
+completo de UI y de Obsidian/Bridge reales; New 3D Graph instalado; escalabilidad de toda
+la ingesta semántica con datos/modelos reales. La primera línea base quedó bloqueada por
+el entorno; el seguimiento posterior sí ejecuta asyncio nativo, conecta con Core/Broker y
+recorre la suite global, con incidencias documentadas. No se declara una suite global verde.
 
 NO APROBADO como funcionalidad completa: publicación automática habilitable. La continuación
 elimina el rechazo de notas superiores a 64.000 caracteres mediante análisis fragmentado
@@ -40,3 +40,14 @@ puntos anteriores en un entorno con Broker y bóveda de prueba operativos.
 Las comprobaciones posteriores y sus límites se recogen en
 [continuación de la implementación](13-continuacion-notas-largas.md). Los informes de las tres
 rondas independientes se conservan como evidencia de sus snapshots; no se abre otra ronda.
+
+**Continuación del 30-nov:** evaluador reforzado y revisión de selección corregida; recorrido
+visual parcial de KO acreditado con datos sintéticos. La comprobación no equivale a
+Broker/Bridge/Obsidian reales y no cambia el veredicto global ni activa publicación automática.
+[Detalle de la continuación](14-validacion-evaluador-y-revision.md).
+
+**Broker real, seguimiento posterior del 30-nov:** salud y autenticación verificadas,
+dos extracciones y una comparación procesadas desde la cola real usando un modelo local.
+La relación queda PENDING tras corregir offsets de citas y equivalencia contextual de
+Monte Carlo. Hay evidencia real de integración en esa muestra, sin métricas de holdout
+ni aprobación de automatización. [Evidencia actual](15-verificacion-broker-real.md).

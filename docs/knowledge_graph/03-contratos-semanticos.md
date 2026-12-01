@@ -9,6 +9,14 @@ Markdown original. Se exige igualdad literal con text[start:end]. Campos descono
 números no finitos y evidencias inventadas se rechazan. El resumen es una prioridad de
 análisis; el texto completo define el espacio de evidencias.
 
+La frontera de respuesta del Broker puede resolver offsets mal contados únicamente si la
+cita es literal y aparece una sola vez en el texto enviado. No admite aproximación,
+normalización, paráfrasis ni selección arbitraria entre ocurrencias. Si los offsets ya
+son correctos, se conservan. Los offsets propuestos y resueltos quedan en model_json
+bajo evidence_resolution (unique-literal/1); la respuesta original permanece en el trabajo.
+La API de ingesta y la función evidence() conservan su validación estricta, sin corrección.
+En fragmentos y extractos, la resolución es local antes de trasladarse al texto completo.
+
 En notas largas se reutiliza TextChunker para dividir el texto en fragmentos de hasta
 12.000 caracteres. El contrato anterior se aplica a cada fragmento, con offsets locales.
 KO verifica cada cita y la traslada a su posición en el texto completo. graph_job_context
